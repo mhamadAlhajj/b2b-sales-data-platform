@@ -5,3 +5,4 @@ scripts/python/delete.py
 myenv
 .venv
 scripts/python/load_sqlserver.py
+logs

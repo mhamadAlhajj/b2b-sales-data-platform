@@ -1,3 +1,3 @@
-select customer_id , contactName as customer_name, Email as email , isPrimary as is_primary
+select cast("CustomerID" as integer) as customer_id , "ContactName" as customer_name, "Email" as email , "IsPrimary" as is_primary
 from {{source('raw','customer_contacts')}}
-where customer_id is not null
+where "CustomerID" is not null

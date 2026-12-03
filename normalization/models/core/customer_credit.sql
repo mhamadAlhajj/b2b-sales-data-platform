@@ -1,2 +1,3 @@
-select user_id as customer_id , creditLimit as credit_limit
+select cast("UserID" as integer) as customer_id , "CreditLimit" as credit_limit
 from {{source('raw' , 'user_details')}}
+where "UserID" is not null

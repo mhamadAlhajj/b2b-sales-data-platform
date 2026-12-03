@@ -1,3 +1,3 @@
-select user_id as customer_id , phone 
+select cast("UserID" as integer) as customer_id , "Phone" as phone
 from {{source('raw' , 'user_details')}}
-where customer_id is not null
+where "UserID" is not null

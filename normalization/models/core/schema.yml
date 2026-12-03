@@ -8,6 +8,7 @@ sources:
       description: "address table"
       columns:
         - name: AddressID
+          quote: true
           description: The primary key for this table
           tests:
             - unique: {config: {severity: warn}}
@@ -16,63 +17,79 @@ sources:
     - name: campaign_log
       description: campaign information
       columns:
-        - name: campaignName
+        - name: CampaignName
+          quote: true
           description: the campaign Name
         - name: Channel
+          quote: true
           description: the channel of the campaign
         - name: StartDate
+          quote: true
           description: campaign start date
         - name: EndDate
+          quote: true
           description: campaign end date
         - name: Budget
+          quote: true
           description: budget of campaign
-        - name: Date 
-          description: days between start date and date of the campaign 
+        - name: Date
+          quote: true
+          description: days between start date and date of the campaign
         - name: Impressions
+          quote: true
         - name: Clicks
+          quote: true
         - name: Spend
+          quote: true
 
     - name: campaign_skus
       description: "Products promoted by each campaign. Several SKUs are stored in one cell (not in 1NF)."
       columns:
-        - name: campaign_name
+        - name: CampaignName
+          quote: true
           description: "Campaign name."
           tests:
             - not_null: {config: {severity: warn}}
-        - name: promoted_skus
+        - name: PromotedSKUs
+          quote: true
           description: "Comma-separated list of product codes."
 
     - name: cities
       description: "Cities and the region each belongs to."
       columns:
-        - name: city_name
+        - name: CityName
+          quote: true
           description: "City name."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
-        - name: region_name
+        - name: RegionName
+          quote: true
           description: "Region of the city."
           tests:
             - relationships:
                 to: source('raw', 'regions')
-                field: region_name
+                field: '"RegionName"'
                 config: {severity: warn}
 
     - name: cust_master
       description: "One row per customer, from the ERP."
       columns:
-        - name: customer_id
+        - name: CustomerID
+          quote: true
           description: "Customer identifier. Natural key."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
-        - name: segment
+        - name: Segment
+          quote: true
           description: "Customer size class."
           tests:
             - accepted_values:
                 values: ['SMB', 'Mid-Market', 'Enterprise']
                 config: {severity: warn}
-        - name: payment_terms
+        - name: PaymentTerms
+          quote: true
           description: "Agreed payment terms."
           tests:
             - accepted_values:
@@ -82,25 +99,28 @@ sources:
     - name: customer_contacts
       description: "Contacts of each customer. One customer has several contacts."
       columns:
-        - name: customer_id
+        - name: CustomerID
+          quote: true
           description: "Customer the contact belongs to."
           tests:
             - relationships:
                 to: source('raw', 'cust_master')
-                field: customer_id
+                field: '"CustomerID"'
                 config: {severity: warn}
-        - name: is_primary
+        - name: IsPrimary
+          quote: true
           description: "True for the main contact of the customer."
 
     - name: customer_preferences
       description: "Languages and ship modes of each customer, stored as two independent lists (4NF issue)."
       columns:
-        - name: customer_id
+        - name: CustomerID
+          quote: true
           description: "Customer identifier."
           tests:
             - relationships:
                 to: source('raw', 'cust_master')
-                field: customer_id
+                field: '"CustomerID"'
                 config: {severity: warn}
 
     - name: dim_order
@@ -109,11 +129,13 @@ sources:
     - name: exchange_rates
       description: "Rate of each currency on a date. Assumed: one unit of currency in USD."
       columns:
-        - name: currency
+        - name: Currency
+          quote: true
           description: "Currency code."
           tests:
             - not_null: {config: {severity: warn}}
-        - name: rate
+        - name: Rate
+          quote: true
           description: "Exchange rate."
           tests:
             - not_null: {config: {severity: warn}}
@@ -121,7 +143,8 @@ sources:
     - name: inventory
       description: "Stock per product. One column per month (wide format, not in 1NF)."
       columns:
-        - name: product_name
+        - name: ProductName
+          quote: true
           description: "Product name."
           tests:
             - unique:   {config: {severity: warn}}
@@ -130,28 +153,32 @@ sources:
     - name: invoice_lines
       description: "One row per product line of an invoice."
       columns:
-        - name: invoice_line_id
+        - name: InvoiceLineID
+          quote: true
           description: "Invoice line identifier."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
-        - name: invoice_id
+        - name: InvoiceID
+          quote: true
           description: "Parent invoice."
           tests:
             - relationships:
                 to: source('raw', 'invoices')
-                field: invoice_id
+                field: '"InvoiceID"'
                 config: {severity: warn}
 
     - name: invoices
       description: "One row per invoice."
       columns:
-        - name: invoice_id
+        - name: InvoiceID
+          quote: true
           description: "Invoice identifier."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
-        - name: order_id
+        - name: OrderID
+          quote: true
           description: "Order that was invoiced."
           tests:
             - not_null: {config: {severity: warn}}
@@ -159,7 +186,8 @@ sources:
     - name: order_line_items
       description: "One row per product line of an order."
       columns:
-        - name: line_id
+        - name: LineID
+          quote: true
           description: "Order line identifier."
           tests:
             - unique:   {config: {severity: warn}}
@@ -168,7 +196,8 @@ sources:
     - name: orders_2025
       description: "Orders placed in 2025. Same entity as orders_2026."
       columns:
-        - name: order_id
+        - name: OrderID
+          quote: true
           description: "Order identifier."
           tests:
             - unique:   {config: {severity: warn}}
@@ -177,7 +206,8 @@ sources:
     - name: orders_2026
       description: "Orders placed in 2026. Same entity as orders_2025."
       columns:
-        - name: order_id
+        - name: OrderID
+          quote: true
           description: "Order identifier."
           tests:
             - unique:   {config: {severity: warn}}
@@ -186,23 +216,26 @@ sources:
     - name: payments
       description: "One row per payment. An invoice can have several payments."
       columns:
-        - name: payment_id
+        - name: PaymentID
+          quote: true
           description: "Payment identifier."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
-        - name: invoice_id
+        - name: InvoiceID
+          quote: true
           description: "Invoice that was paid."
           tests:
             - relationships:
                 to: source('raw', 'invoices')
-                field: invoice_id
+                field: '"InvoiceID"'
                 config: {severity: warn}
 
     - name: products
       description: "Product catalog."
       columns:
-        - name: product_code
+        - name: ProductCode
+          quote: true
           description: "Product identifier. Natural key."
           tests:
             - unique:   {config: {severity: warn}}
@@ -211,7 +244,8 @@ sources:
     - name: regions
       description: "List of sales regions."
       columns:
-        - name: region_name
+        - name: RegionName
+          quote: true
           description: "Region name."
           tests:
             - unique:   {config: {severity: warn}}
@@ -229,7 +263,8 @@ sources:
     - name: shipments
       description: "One row per shipment. An order can have several."
       columns:
-        - name: shipment_id
+        - name: ShipmentID
+          quote: true
           description: "Shipment identifier."
           tests:
             - unique:   {config: {severity: warn}}
@@ -241,30 +276,34 @@ sources:
     - name: supply_routes
       description: "Which supplier delivers which product to which region (three-way fact)."
       columns:
-        - name: supplier
+        - name: Supplier
+          quote: true
           description: "Supplier name."
           tests:
             - not_null: {config: {severity: warn}}
-        - name: product_code
+        - name: ProductCode
+          quote: true
           description: "Product delivered."
           tests:
             - relationships:
                 to: source('raw', 'products')
-                field: product_code
+                field: '"ProductCode"'
                 config: {severity: warn}
-        - name: region_name
+        - name: RegionName
+          quote: true
           description: "Region served."
           tests:
             - relationships:
                 to: source('raw', 'regions')
-                field: region_name
+                field: '"RegionName"'
                 config: {severity: warn}
 
     - name: user_details
       description: "Credit limit and phone of each customer (user_id is the customer id)."
       columns:
-        - name: user_id
-          description: "Same value as cust_master.customer_id."
+        - name: UserID
+          quote: true
+          description: "Same value as cust_master.CustomerID."
           tests:
             - unique:   {config: {severity: warn}}
             - not_null: {config: {severity: warn}}
