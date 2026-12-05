@@ -1,7 +1,7 @@
 with cte_distinct_campaign as (
     select
         distinct
-        trim("CampaignName") as campaign_name,
+        lower(trim("CampaignName")) as campaign_name,
         trim("Channel")      as channel,
         cast("StartDate" as date) as start_date,
         cast("EndDate" as date) as end_date,

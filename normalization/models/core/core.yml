@@ -98,3 +98,175 @@ models:
           - relationships:
               to: ref('order')
               field: order_id
+  - name: invoice_line
+    columns:
+      - name: invoice_line_id
+        tests:
+          - not_null
+          - unique
+      - name: invoice_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('invoice')
+              field: invoice_id
+  - name: product_brand
+    columns:
+      - name: brand_id
+        tests:
+          - not_null
+          - unique
+  - name: product_sub_category
+    columns:
+      - name: sub_category_id
+        tests:
+          - not_null
+          - unique
+  - name: payment
+    columns:
+      - name: payment_id
+        tests:
+          - not_null
+          - unique
+      - name: invoice_id
+        tests:
+          - relationships:
+              to: ref('invoice')
+              field: invoice_id
+  - name: product
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - unique
+      - name: brand_id
+        tests:
+          - relationships:
+              to: ref('product_brand')
+              field: brand_id
+      - name: sub_category_id
+        tests:
+          - relationships:
+              to: ref('product_sub_category')
+              field: sub_category_id
+  - name: order
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: city_id
+        tests:
+          - relationships:
+              to: ref('city')
+              field: city_id
+      - name: ship_to_city_id
+        tests:
+          - relationships:
+              to: ref('city')
+              field: city_id
+      - name: bill_to_city_id
+        tests:
+          - relationships:
+              to: ref('city')
+              field: city_id
+  - name: contact
+    columns:
+      - name: contact_id
+        tests:
+          - not_null
+          - unique
+  - name: region
+    columns:
+      - name: region_id
+        tests:
+          - not_null
+          - unique
+      - name: region_name
+        tests:
+          - not_null
+          - unique
+  - name: ship_mode
+    columns:
+      - name: ship_mode_id
+        tests:
+          - not_null
+          - unique
+  - name: supplier
+    columns:
+      - name: supplier_id
+        tests:
+          - not_null
+          - unique
+  - name: shipment
+    columns:
+      - name: shipment_id
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('order')
+              field: order_id
+      - name: ship_mode_id
+        tests:
+          - relationships:
+              to: ref('ship_mode')
+              field: ship_mode_id
+  - name: supply_route
+    columns:
+      - name: supplier_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('supplier')
+              field: supplier_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('product')
+              field: product_id
+  - name: security
+    columns:
+      - name: user_email
+        tests:
+          - not_null
+      - name: region_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('region')
+              field: region_id
+  - name: exchange_rate
+    columns:
+      - name: currency
+        tests:
+          - not_null
+      - name: rate
+        tests:
+          - not_null
+      - name: date
+        tests:
+          - not_null
+  - name: sales_target
+    columns:
+      - name: period
+        tests:
+          - not_null
+          - unique
+      - name: target_revenue
+        tests:
+          - not_null
+  - name: inventory
+    columns:
+      - name: product_name
+        tests:
+          - not_null
+      - name: month
+        tests:
+          - not_null
+      - name: stock
+        tests:
+          - not_null

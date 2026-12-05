@@ -12,13 +12,13 @@ with orders_cte as (
         o."GiftMessage" as "gift_message"
     from {{source('raw','orders_2025')}} o
     left join {{ref('customer')}} cu
-    on cu."customer_name" = o."CustomerName"
+    on cu."customer_name" = lower(o."CustomerName")
     left join {{ref('city')}} ci
-    on ci."city_name" = o."CustomerCity" and ci."region_name" = o."RegionName"
+    on ci."city_name" = lower(o."CustomerCity") 
     left join {{ref('city')}} ci_2
-    on ci_2."city_name" = o."ShipToCity"
+    on ci_2."city_name" = lower(o."ShipToCity")
     left join {{ref('city')}} ci_3
-    on ci_3."city_name" = o."BillToCity"
+    on ci_3."city_name" = lower(o."BillToCity")
     UNION
     select
         o."OrderID"  as "order_id",
@@ -31,15 +31,16 @@ with orders_cte as (
         o."Status" as "status" ,
         o."Priority" as "priority",
         o."GiftMessage" as "gift_message"
+
     from {{source('raw','orders_2026')}} o
         left join {{ref('customer')}} cu
-    on cu."customer_name" = o."CustomerName"
+    on cu."customer_name" = lower(o."CustomerName")
     left join {{ref('city')}} ci
-    on ci."city_name" = o."CustomerCity" and ci."region_name" = o."RegionName"
+    on ci."city_name" = lower(o."CustomerCity")
     left join {{ref('city')}} ci_2
-    on ci_2."city_name" = o."ShipToCity"
+    on ci_2."city_name" = lower(o."ShipToCity")
     left join {{ref('city')}} ci_3
-    on ci_3."city_name" = o."BillToCity"
+    on ci_3."city_name" = lower(o."BillToCity")
 )
 select * from orders_cte
-where "order_id" is not null
+where order_id is not null and order_date is not null and customer_id is not null
