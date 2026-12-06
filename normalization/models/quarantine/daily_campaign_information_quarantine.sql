@@ -17,7 +17,17 @@ select
     daily_date,
     impressions, 
     clicks,
-    spend
+    spend,
+    concat_ws('; ',
+        case when campaign_id is null then 'campaign not found' end,
+        case when start_date is null then 'StartDate is null' end,
+        case when clicks is null then 'Clicks is null' end,
+        case when impressions is null then 'Impressions is null' end,
+        case when spend is null then 'Spend is null' end,
+        case when clicks < 0 then 'Clicks is negative' end,
+        case when impressions < 0 then 'Impressions is negative' end,
+        case when spend < 0 then 'Spend is negative' end
+    ) as quarantine_reason
 from cte_distinct_campaign
 where campaign_id is null or start_date is null or clicks is null or impressions is null or spend is null
    or clicks < 0 or impressions < 0 or spend < 0

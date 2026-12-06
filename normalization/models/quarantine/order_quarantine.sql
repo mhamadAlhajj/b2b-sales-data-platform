@@ -42,5 +42,11 @@ with orders_cte as (
     left join {{ref('city')}} ci_3
     on ci_3."city_name" = lower(o."BillToCity")
 )
-select * from orders_cte
+select *,
+concat_ws('; ',
+    case when order_id is null then 'OrderID is null' end,
+    case when order_date is null then 'OrderDate is null' end,
+    case when customer_id is null then 'customer not found or CustomerName is null' end
+) as quarantine_reason
+from orders_cte
 where order_id is  null or order_date is  null or customer_id is  null

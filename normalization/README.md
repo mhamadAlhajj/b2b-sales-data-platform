@@ -1,15 +1,45 @@
-Welcome to your new dbt project!
+# Normalization (dbt project)
 
-### Using the starter project
+Builds the normalized `core` tables from the `raw` schema, and a quarantine view for every
+model that rejects rows.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Layout
+```text
+normalization/
+├── models/
+│   ├── core/            # normalized tables (one .sql per table) + core.yml, schema.yml
+│   └── quarantine/      # rows rejected by the matching core model
+├── tests/
+│   └── unit_tests.yml   # dbt unit tests (mock input rows, no real data needed)
+├── macros/
+├── packages.yml         # dbt_utils
+└── dbt_project.yml
+```
 
+## Conventions
+- **Sources:** raw tables are declared in `models/core/schema.yml` (source `raw`). All raw columns are text, so numeric and date comparisons need an explicit `cast`.
+- **Core and quarantine are complements.** Both use the same query and the same joins, with opposite conditions, so `raw rows = core rows + quarantine rows`. Lookups use `left join`, and a row whose parent or lookup is not found goes to quarantine instead of disappearing.
+- **Quarantine reason:** every quarantine model has a `quarantine_reason` column. Several reasons for one row are joined in one sentence with `concat_ws('; ', ...)`, for example `Brand not found; UnitPrice is null`.
+- **Surrogate keys:** `dbt_utils.generate_surrogate_key`, built from the cleaned values (lowercased, trimmed).
+- **Tests:** keys and relationships are tested in `models/core/core.yml`. Source checks in `schema.yml` use `warn` severity.
+- **Where things are built:** core models go to `raw_core` and quarantine views to `raw`.
+- Some tables have no quarantine model on purpose (`address`, `city`, `campaign_skus`, `customer_contacts`, `customer_language`, `customer_ship_mode`, `customer_phone`).
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+## Commands
+Run from this folder:
+```bash
+dbt deps                          # install dbt_utils
+dbt run                           # build core and quarantine models
+dbt test                          # data tests and unit tests
+dbt test --select test_type:unit  # unit tests only
+dbt run --select order_line_items order_line_items_quarantine
+```
+
+## Unit tests
+`tests/unit_tests.yml` checks the logic with fake input rows:
+- **Unique:** `product_brand` collapses "Nike" and "nike" into one brand.
+- **Orphan key:** `order_line_items_quarantine` catches a line whose product does not exist (`Product not found`).
+- **Duplicate:** `contact` returns one row for a contact shared by two customers.
+
+## Checking row counts
+For each raw table, compare `count(raw)` with `count(core) + count(quarantine)`. The difference should be 0. Tables that are unpivoted (`inventory`, 12 rows per raw row), unnested (`campaign_skus`) or merged from several raw tables (`order`) need an adjusted raw count.

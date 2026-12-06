@@ -14,3 +14,4 @@ with cte_order_line_items as (
 select *
 from cte_order_line_items
 where line_id is not null
+  and product_id is not null

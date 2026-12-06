@@ -12,4 +12,4 @@ with cte_invoice_line as (
 select * 
 from cte_invoice_line
 where invoice_line_id is not null
-
+  and product_id is not null

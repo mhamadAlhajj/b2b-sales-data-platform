@@ -23,6 +23,7 @@ data into a documented, tested, and reproducible analytics platform.
 ├── dataset/                  # source Excel file
 ├── docker-postgres-init/     # database init script
 ├── notebook files/           # step-by-step notebooks
+├── normalization/            # dbt project: core models, quarantine models, tests
 ├── scripts/
 │   ├── python/               # migration runner, loaders
 │   └── SQL/migrations/       # numbered SQL migrations (V001__*.sql, ...)
@@ -64,6 +65,11 @@ Excel -> `raw` -> `core` -> `dwh` -> Power BI
 | core | Cleaned, normalized, trusted data | dbt |
 | dwh | Star schema for analytics | dbt |
 | audit | Migration tracking and run logs | SQL migrations and the pipeline runner |
+
+## Data quality
+- Each `core` model has a matching quarantine view when rows can be rejected. The quarantine view holds the rows the core model drops, with a `quarantine_reason` column. Raw rows always equal core rows plus quarantine rows.
+- dbt data tests check keys and relationships, and dbt unit tests (`normalization/tests/unit_tests.yml`) check the model logic on mock rows.
+- See [normalization/README.md](normalization/README.md) for details and commands.
 
 ## Engineering practices
 - Two PostgreSQL servers in Docker: development and production.

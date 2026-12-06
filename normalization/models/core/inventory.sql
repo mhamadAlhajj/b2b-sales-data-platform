@@ -23,6 +23,6 @@ select
     cte.month,
     cte.stock
 from cte_lower_product cte 
-inner join {{ref('product')}} p 
+left join {{ref('product')}} p 
 on p.product_name = cte.product_name
-
+where p.product_id is not null

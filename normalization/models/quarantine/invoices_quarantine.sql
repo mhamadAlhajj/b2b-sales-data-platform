@@ -6,5 +6,7 @@ with invoice_cte as (
     from {{source('raw','invoices')}} 
 
 )
-select * from invoice_cte
+select *,
+    'InvoiceID is null' as quarantine_reason
+from invoice_cte
 where invoice_id is  null

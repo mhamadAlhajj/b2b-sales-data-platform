@@ -1,0 +1,41 @@
+version: 2
+
+unit_tests:
+  - name: test_product_brand_is_unique
+    model: product_brand
+    given:
+      - input: source('raw', 'products')
+        rows:
+          - {Brand: "Nike"}
+          - {Brand: "nike"}
+          - {Brand: "Adidas"}
+    expect:
+      rows:
+        - {brand: "nike"}
+        - {brand: "adidas"}
+
+
+  - name: test_order_line_items_orphan_product_is_quarantined
+    model: order_line_items_quarantine
+    given:
+      - input: source('raw', 'order_line_items')
+        rows:
+          - {LineID: "L1", OrderID: "O1", ProductName: "Known Product", Quantity: "1", UnitPrice: "10", UnitCost: "5", DiscountPct: "0"}
+          - {LineID: "L2", OrderID: "O2", ProductName: "Ghost Product", Quantity: "1", UnitPrice: "10", UnitCost: "5", DiscountPct: "0"}
+      - input: ref('product')
+        rows:
+          - {product_id: "P1", product_name: "known product"}
+    expect:
+      rows:
+        - {line_id: "L2", quarantine_reason: "Product not found"}
+
+  - name: test_contact_duplicates_are_removed
+    model: contact
+    given:
+      - input: source('raw', 'customer_contacts')
+        rows:
+          - {CustomerID: "1", ContactName: "Ali", Email: "ali@x.com"}
+          - {CustomerID: "2", ContactName: "Ali", Email: "ali@x.com"}
+    expect:
+      rows:
+        - {contact_name: "ali", email: "ali@x.com"}
