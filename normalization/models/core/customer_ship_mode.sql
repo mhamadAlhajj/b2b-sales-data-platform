@@ -1,4 +1,5 @@
-select  
+select 
+    distinct
     cast(c."CustomerID" as integer) as customer_id , 
     ship.ship_mode_id 
 from {{source('raw' , 'customer_preferences')}} c

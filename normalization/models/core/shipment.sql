@@ -9,5 +9,7 @@ left join {{ref('ship_mode')}} ship
 on lower(Trim(s."ShipMode")) = ship.ship_mode
 where s."ShipmentID" is not null
    and s."OrderID" is not null
-   and sm.ship_mode_id is not null
+   and ship.ship_mode_id is not null
+   and s."ShipDate" is not null
+   and s."DeliveryDate" is not null
    and s."DeliveryDate" >= s."ShipDate"

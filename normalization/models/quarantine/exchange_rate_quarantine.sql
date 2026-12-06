@@ -5,5 +5,5 @@ select
 from {{source('raw','exchange_rates')}}
 where "Currency" is null
    or "Rate" is null
-   or "Rate" <= 0
+   or cast("Rate" as numeric) <= 0
    or "Date" is null

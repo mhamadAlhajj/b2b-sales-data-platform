@@ -10,7 +10,7 @@ with cte_distinct_campaign as (
     where "CampaignName" is not null and "StartDate" is not null
 )
 select 
-    {{ dbt_utils.generate_surrogate_key(["campaign_name", "start_date"]) }} as campaign_id,
+    {{ dbt_utils.generate_surrogate_key(["campaign_name"]) }} as campaign_id,
     *
 from cte_distinct_campaign
 

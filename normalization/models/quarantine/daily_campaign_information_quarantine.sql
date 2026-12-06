@@ -9,7 +9,7 @@ with cte_distinct_campaign as (
         cast(cl."Spend" as float) as spend 
     from {{ source('raw','campaign_log') }} cl
     inner join {{ref('campaign')}} c
-    on c.campaign_name = trim(cl."CampaignName") and c.start_date = cast(cl."StartDate" as date)
+    on c.campaign_name = lower(trim(cl."CampaignName")) and c.start_date = cast(cl."StartDate" as date)
     where "CampaignName" is not null and "StartDate" is not null
 )
 select
@@ -19,4 +19,5 @@ select
     clicks,
     spend
 from cte_distinct_campaign
-where campaign_id is null or start_date is null or clicks < 0 or impressions < 0 or spend < 0
+where campaign_id is null or start_date is null or clicks is null or impressions is null or spend is null
+   or clicks < 0 or impressions < 0 or spend < 0

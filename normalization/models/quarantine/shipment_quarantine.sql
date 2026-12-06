@@ -10,4 +10,6 @@ on lower(trim(s."ShipMode")) = sm.ship_mode
 where s."ShipmentID" is null
    or s."OrderID" is null
    or sm.ship_mode_id is null
+   or s."ShipDate" is null
+   or s."DeliveryDate" is null
    or s."DeliveryDate" < s."ShipDate"

@@ -7,13 +7,22 @@ with unpivoted as (
         value_name='stock',
         quote_identifiers=true
     ) }}
-)
-select
-    "ProductName" as product_name,
+),
+cte_lower_product as (
+    select
+    lower(trim("ProductName")) as product_name,
     month,
     stock
 from unpivoted
 where stock is not null
 and "ProductName" is not null
 and stock >= 0
+)
+select
+    p.product_id,
+    cte.month,
+    cte.stock
+from cte_lower_product cte 
+inner join {{ref('product')}} p 
+on p.product_name = cte.product_name
 

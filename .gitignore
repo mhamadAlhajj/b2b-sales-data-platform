@@ -6,3 +6,4 @@ myenv
 .venv
 scripts/python/load_sqlserver.py
 logs
+.claude

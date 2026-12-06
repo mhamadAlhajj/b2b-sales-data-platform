@@ -6,4 +6,4 @@
         cast("EndDate" as date)      as end_date,
         "Budget"       as budget 
     from {{ source('raw','campaign_log') }}
-    where "CampaignName" is  null and "StartDate" is null
+    where "CampaignName" is  null or "StartDate" is null

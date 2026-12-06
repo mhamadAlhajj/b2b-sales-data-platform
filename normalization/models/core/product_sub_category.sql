@@ -1,8 +1,13 @@
-with cte_sub_category as (
+with cte_lower_sub_category as (
     select distinct
-        {{ dbt_utils.generate_surrogate_key(['"SubcategoryName"']) }} as sub_category_id,
         lower(coalesce("SubcategoryName" , 'unknown')) as sub_category
     from {{source('raw' , 'products')}}
+),
+cte_id_sub_category as (
+    select 
+        {{ dbt_utils.generate_surrogate_key(['sub_category']) }} as sub_category_id,
+        sub_category
+    from cte_lower_sub_category
 ),
 cte_category as (
     select 
@@ -11,6 +16,6 @@ cte_category as (
     from {{source('raw','subcategories')}} 
 )
 select sc.sub_category_id , sc.sub_category as sub_category , c.category 
-from cte_sub_category sc
-full join cte_category c 
+from cte_id_sub_category sc
+inner join cte_category c 
 on c.sub_category = sc.sub_category

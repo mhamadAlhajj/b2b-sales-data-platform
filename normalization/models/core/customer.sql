@@ -9,5 +9,5 @@ with cte_customer as (
     from {{source('raw' , 'cust_master')}}
 )
 select * from cte_customer
-where "CustomerID" is not null
-   and "CustomerName" is not null
+where customer_id is not null
+   and customer_name is not null

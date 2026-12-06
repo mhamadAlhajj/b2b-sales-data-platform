@@ -19,4 +19,5 @@ select
     clicks,
     spend
 from cte_distinct_campaign
-where campaign_id is not null and start_date is not null and clicks >= 0 and impressions >= 0 and spend >= 0
+where campaign_id is not null and start_date is not null and clicks is not null and impressions is not null and spend is not null
+  and clicks >= 0 and impressions >= 0 and spend >= 0

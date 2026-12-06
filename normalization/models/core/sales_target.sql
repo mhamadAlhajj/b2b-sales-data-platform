@@ -4,4 +4,4 @@ select
 from {{source('raw','sales_targets')}}
 where "Period" is not null
    and "TargetRevenue" is not null
-   and "TargetRevenue" >= 0
+   and cast("TargetRevenue" as numeric) >= 0

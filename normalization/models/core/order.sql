@@ -19,7 +19,7 @@ with orders_cte as (
     on ci_2."city_name" = lower(o."ShipToCity")
     left join {{ref('city')}} ci_3
     on ci_3."city_name" = lower(o."BillToCity")
-    UNION
+    UNION all
     select
         o."OrderID"  as "order_id",
         cu."customer_id",

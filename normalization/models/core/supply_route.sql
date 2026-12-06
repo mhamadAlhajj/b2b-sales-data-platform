@@ -1,7 +1,7 @@
 select 
     s.supplier_id ,
     sr."ProductCode" as product_id,
-    r.region_name 
+    r.region_id 
 from {{source('raw','supply_routes')}} sr 
 inner join {{ref('supplier')}} s 
 on lower(trim(sr."Supplier")) = s.supplier_name

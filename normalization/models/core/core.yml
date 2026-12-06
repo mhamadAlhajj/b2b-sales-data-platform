@@ -110,6 +110,24 @@ models:
           - relationships:
               to: ref('invoice')
               field: invoice_id
+  - name: order_line_items
+    columns:
+      - name: line_id
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('order')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('product')
+              field: product_id
   - name: product_brand
     columns:
       - name: brand_id

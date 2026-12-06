@@ -17,4 +17,4 @@ where p."ProductCode" is null
    or b.brand_id is null
    or s.sub_category_id is null
    or p."UnitPrice" is null
-   or p."UnitPrice" < 0
+   or cast(p."UnitPrice" as numeric) < 0
