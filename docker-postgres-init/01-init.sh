@@ -17,6 +17,10 @@ GRANT CONNECT ON DATABASE :"db_name" TO :"reader_user";
 ALTER DATABASE :"db_name" SET default_transaction_read_only = on;
 
 
+-- Reading a table needs USAGE on its schema as well as SELECT on the table.
+ALTER DEFAULT PRIVILEGES FOR ROLE :"postgres_user"
+  GRANT USAGE ON SCHEMAS TO :"reader_user";
+
 ALTER DEFAULT PRIVILEGES FOR ROLE :"postgres_user"
   GRANT SELECT ON TABLES TO :"reader_user";
 

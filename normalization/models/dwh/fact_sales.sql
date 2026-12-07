@@ -24,4 +24,3 @@ cte_join_with_order as (
 )
 select *
 from cte_join_with_order
-where order_id = 'ORD00071'
