@@ -25,7 +25,7 @@ cte_join_with_order as (
         o.city_id,
         o.ship_to_city_id,
         o.bill_to_city_id,
-        o.order_date,
+        cast(o.order_date as date) as order_date,
         o.order_channel,
         o.status,
         o.priority

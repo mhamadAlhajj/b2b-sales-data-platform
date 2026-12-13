@@ -25,6 +25,17 @@ models:
           - unique
           - not_null
 
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests:
+          - unique
+          - not_null
+      - name: date_day
+        tests:
+          - unique
+          - not_null
+
   - name: fact_sales
     columns:
       - name: line_id
@@ -56,6 +67,11 @@ models:
           - relationships:
               to: ref('dim_city')
               field: city_id
+      - name: order_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
 
   - name: fact_daily_campaign_information          
     columns:
@@ -65,3 +81,213 @@ models:
           - relationships:
               to: ref('dim_campaign')
               field: campaign_id
+      - name: daily_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+  - name: dim_region
+    columns:
+      - name: region_id
+        tests:
+          - unique
+          - not_null
+      - name: region_name
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_supplier
+    columns:
+      - name: supplier_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_security
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [user_email, region_id]
+    columns:
+      - name: user_email
+        tests:
+          - not_null
+      - name: region_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_region')
+              field: region_id
+
+  - name: dim_customer_language
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [customer_id, support_language]
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: support_language
+        tests:
+          - not_null
+
+  - name: dim_customer_ship_mode
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [customer_id, ship_mode]
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: ship_mode
+        tests:
+          - not_null
+
+  - name: bridge_campaign_skus
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [campaign_id, promoted_skus]
+    columns:
+      - name: campaign_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_campaign')
+              field: campaign_id
+      - name: promoted_skus
+        tests:
+          - not_null
+
+  - name: fact_invoice_line
+    columns:
+      - name: invoice_line_id
+        tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('invoice')
+              field: invoice_id
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('order')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+      - name: invoice_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+  - name: fact_payment
+    columns:
+      - name: payment_id
+        tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        tests:
+          - relationships:
+              to: ref('invoice')
+              field: invoice_id
+      - name: pay_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+  - name: fact_shipment
+    columns:
+      - name: shipment_id
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('order')
+              field: order_id
+      - name: ship_mode_id
+        tests:
+          - relationships:
+              to: ref('ship_mode')
+              field: ship_mode_id
+      - name: ship_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+      - name: delivery_date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+  - name: fact_inventory
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [product_id, month]
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+      - name: month
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+          - not_null
+      - name: stock
+        tests:
+          - not_null
+
+  - name: fact_exchange_rate
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [currency, date]
+    columns:
+      - name: currency
+        tests:
+          - not_null
+      - name: date
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+          - not_null
+      - name: rate
+        tests:
+          - not_null
+
+  - name: fact_sales_target
+    columns:
+      - name: period
+        tests:
+          - unique
+          - not_null
+      - name: target_revenue
+        tests:
+          - not_null
+      - name: month
+        tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
