@@ -8,21 +8,23 @@ with unpivoted as (
         quote_identifiers=true
     ) }}
 ),
+
 cte_lower_product as (
     select
-    lower(trim("ProductName")) as product_name,
-    month,
-    stock
-from unpivoted
-where stock is not null
-and "ProductName" is not null
-and stock >= 0
+        lower(trim("ProductName")) as product_name,
+        month,
+        stock
+    from unpivoted
+    where stock is not null
+        and "ProductName" is not null
+        and stock >= 0
 )
+
 select
     p.product_id,
-    cte.month,
+    to_date(cte.month, 'YYYY-MM') as month,
     cte.stock
-from cte_lower_product cte 
-left join {{ref('product')}} p 
-on p.product_name = cte.product_name
+from cte_lower_product cte
+left join {{ ref('product') }} p
+    on p.product_name = cte.product_name
 where p.product_id is not null

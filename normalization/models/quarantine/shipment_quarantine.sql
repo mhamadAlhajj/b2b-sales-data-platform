@@ -10,10 +10,12 @@ select
         case when sm.ship_mode_id is null then 'ShipMode not found' end,
         case when s."DeliveryDate" < s."ShipDate" then 'DeliveryDate is before ShipDate' end
     ) as quarantine_reason
-from {{source('raw','shipments')}} s
-left join {{ref('ship_mode')}} sm
-on lower(trim(s."ShipMode")) = sm.ship_mode
+from {{ source('raw', 'shipments') }} s
+left join {{ ref('ship_mode') }} sm
+    on lower(trim(s."ShipMode")) = sm.ship_mode
 where s."ShipmentID" is null
-   or s."OrderID" is null
-   or sm.ship_mode_id is null
-   or s."DeliveryDate" < s."ShipDate"
+    or s."OrderID" is null
+    or sm.ship_mode_id is null
+    or s."DeliveryDate" < s."ShipDate"
+
+

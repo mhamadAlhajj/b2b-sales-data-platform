@@ -279,7 +279,7 @@ models:
           - not_null
   - name: inventory
     columns:
-      - name: product_name
+      - name: product_id
         tests:
           - not_null
       - name: month

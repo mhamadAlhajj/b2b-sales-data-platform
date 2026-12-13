@@ -1,3 +1,2 @@
-select 
-    *
-from {{ref('customer_language')}}
+select *
+from {{ ref('customer_language') }}

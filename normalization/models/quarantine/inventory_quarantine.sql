@@ -8,6 +8,7 @@ with unpivoted as (
         quote_identifiers=true
     ) }}
 )
+
 select
     lower(trim(u."ProductName")) as product_name,
     p.product_id,
@@ -20,9 +21,9 @@ select
         case when u.stock < 0 then 'stock is negative' end
     ) as quarantine_reason
 from unpivoted u
-left join {{ref('product')}} p
-on p.product_name = lower(trim(u."ProductName"))
+left join {{ ref('product') }} p
+    on p.product_name = lower(trim(u."ProductName"))
 where u."ProductName" is null
-   or p.product_id is null
-   or u.stock is null
-   or u.stock < 0
+    or p.product_id is null
+    or u.stock is null
+    or u.stock < 0

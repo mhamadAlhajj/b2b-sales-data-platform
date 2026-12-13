@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: dim_customer
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+  - name: dim_product
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+  - name: dim_city
+    columns:
+      - name: city_id
+        tests:
+          - unique
+          - not_null
+  - name: dim_campaign
+    columns:
+      - name: campaign_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_sales
+    columns:
+      - name: line_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: product_id
+        tests:
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+      - name: city_id
+        tests:
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+      - name: ship_to_city_id
+        tests:
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+      - name: bill_to_city_id
+        tests:
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+
+  - name: fact_daily_campaign_information          
+    columns:
+      - name: campaign_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_campaign')
+              field: campaign_id

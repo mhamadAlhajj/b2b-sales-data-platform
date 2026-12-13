@@ -8,8 +8,8 @@ select
         case when cast("Rate" as numeric) <= 0 then 'Rate is zero or negative' end,
         case when "Date" is null then 'Date is null' end
     ) as quarantine_reason
-from {{source('raw','exchange_rates')}}
+from {{ source('raw', 'exchange_rates') }}
 where "Currency" is null
-   or "Rate" is null
-   or cast("Rate" as numeric) <= 0
-   or "Date" is null
+    or "Rate" is null
+    or cast("Rate" as numeric) <= 0
+    or "Date" is null

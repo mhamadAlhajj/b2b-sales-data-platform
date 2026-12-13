@@ -1,3 +1,2 @@
-select 
-    * 
-from {{ref('supplier')}}
+select *
+from {{ ref('supplier') }}

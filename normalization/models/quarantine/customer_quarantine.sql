@@ -9,6 +9,6 @@ select
         case when "CustomerID" is null then 'CustomerID is null' end,
         case when "CustomerName" is null then 'CustomerName is null' end
     ) as quarantine_reason
-from {{source('raw' , 'cust_master')}}
+from {{ source('raw', 'cust_master') }}
 where "CustomerID" is null
-   or "CustomerName" is null
+    or "CustomerName" is null
