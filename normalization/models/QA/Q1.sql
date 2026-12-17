@@ -1,3 +1,4 @@
+--How do monthly sales compare with the targets?
 with cte_monthly_sales as (
 select
     extract(year from order_date) as year,

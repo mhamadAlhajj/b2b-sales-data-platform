@@ -7,7 +7,8 @@ with cte_order_line as (
         unit_price,
         unit_cost,
         discount_pct,
-        (quantity * unit_price) as total_before_discount
+        (quantity * unit_price) as total_before_discount,
+        (quantity * unit_cost) as total_cost
     from {{ ref('order_line_items') }}
 ),
 
