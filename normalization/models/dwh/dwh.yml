@@ -177,6 +177,12 @@ models:
           - relationships:
               to: ref('invoice')
               field: invoice_id
+      - name: amount
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
       - name: order_id
         tests:
           - relationships:
@@ -205,6 +211,11 @@ models:
           - relationships:
               to: ref('invoice')
               field: invoice_id
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
       - name: pay_date
         tests:
           - relationships:
