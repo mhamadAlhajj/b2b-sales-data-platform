@@ -22,7 +22,7 @@ cte_lower_product as (
 
 select
     p.product_id,
-    to_date(cte.month, 'YYYY-MM') as month,
+    to_date(cte.month, 'YYYY-MM') as date,
     cte.stock
 from cte_lower_product cte
 left join {{ ref('product') }} p
