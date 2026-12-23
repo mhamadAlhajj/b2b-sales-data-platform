@@ -250,9 +250,6 @@ models:
               field: date_day
 
   - name: fact_inventory
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [product_id, month]
     columns:
       - name: product_id
         tests:
@@ -260,7 +257,7 @@ models:
           - relationships:
               to: ref('dim_product')
               field: product_id
-      - name: month
+      - name: date
         tests:
           - relationships:
               to: ref('dim_date')

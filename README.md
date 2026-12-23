@@ -50,14 +50,55 @@ data into a documented, tested, and reproducible analytics platform.
 3. Copy `.env.example` to `.env` and fill in the values.
 
 ## How to run
-Run from the project root:
+Run from the project root.
+
+### 1. Start the databases
+```bash
+docker compose up -d postgres_dev     # development database
+docker compose up -d postgres_prod    # production database
+```
+The ports and credentials come from `.env` (`POSTGRES_*_DEV` and `POSTGRES_*_PROD`).
+The dbt profile expects dev on port 5433 and prod on port 5434.
+
+### 2. Run on development (default)
 ```bash
 python scripts/python/migrate.py
 python scripts/python/load_raw.py
+cd normalization
+dbt deps
+dbt run
+dbt test
 ```
 
+### 3. Run on production
+Production is read-only, so a release has these steps.
+
+**Step 1: turn read-only off.** Run it in PowerShell from any folder. The SQL is sent to the prod container, so you do not type the database name:
+```powershell
+"select format('ALTER DATABASE %I SET default_transaction_read_only = off', current_database()) \gexec" | docker exec -i dm-pg-prod sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+It only applies to new connections, so start the scripts after this step. To check the current value:
+```powershell
+docker exec dm-pg-prod sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -Atc "show default_transaction_read_only;"'
+```
+
+**Step 2: run on prod.** The scripts use dev unless `APP_ENV=prod` is set. Set it in the terminal only for the release, and do not put it in `.env`.
+```powershell
+$env:APP_ENV="prod"       # PowerShell. On bash: export APP_ENV=prod
+python scripts/python/migrate.py
+python scripts/python/load_raw.py
+cd normalization
+dbt run --target prod
+dbt test --target prod
+```
+Each script prints which database it connects to.
+
+**Step 3: check the results.** Raw rows should equal core rows plus quarantine rows, and `dbt test` should pass.
+
+**Step 4: turn read-only on again.** Run the command from step 1 with `on` instead of `off`. Then close the terminal (or run `Remove-Item Env:APP_ENV`) so a later run does not hit prod.
+
 ## Architecture
-Excel -> `raw` -> `core` -> `dwh` -> Power BI
+Excel -> `raw` -> `core` -> `dwh`
 
 | Schema | Purpose | Built by |
 |---|---|---|
@@ -73,7 +114,9 @@ Excel -> `raw` -> `core` -> `dwh` -> Power BI
 
 ## Engineering practices
 - Two PostgreSQL servers in Docker: development and production.
-- Production is protected (read-only) until the release.
+- Production is protected (read-only) until the release. `docker-postgres-init/01-init.sh` sets the database to read-only and creates a reader user (`SELECT` only) for reports.
+- The init script runs only when the prod volume is created for the first time. If the volume already exists, remove it (`docker volume rm`) and start prod again, or the read-only setting and the reader user will be missing.
+- `APP_ENV` (`dev` by default, or `prod`) chooses which database the Python scripts use.
 - SQL migrations create the schemas and the `audit` tables. The loader creates the `raw` tables.
 - `core` and `dwh` are built only by dbt, with tests and generated documentation.
 - Secrets are never committed to Git.

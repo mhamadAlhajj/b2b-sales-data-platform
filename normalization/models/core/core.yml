@@ -282,7 +282,7 @@ models:
       - name: product_id
         tests:
           - not_null
-      - name: month
+      - name: date
         tests:
           - not_null
       - name: stock
