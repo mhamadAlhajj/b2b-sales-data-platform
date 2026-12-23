@@ -1,14 +1,17 @@
 # Normalization (dbt project)
 
-Builds the normalized `core` tables from the `raw` schema, and a quarantine view for every
-model that rejects rows.
+Builds the normalized `core` tables from the `raw` schema, a quarantine view for every
+model that rejects rows, the star schema (`dwh`) on top of `core`, and the QA queries that
+answer business questions from `dwh`.
 
 ## Layout
 ```text
 normalization/
 ├── models/
 │   ├── core/            # normalized tables (one .sql per table) + core.yml, schema.yml
-│   └── quarantine/      # rows rejected by the matching core model
+│   ├── quarantine/      # rows rejected by the matching core model
+│   ├── dwh/             # star schema: dim_*, fact_* and bridge_* models + dwh.yml tests
+│   └── QA/              # Q1-Q11 business questions answered from dwh (see QA/README.md)
 ├── tests/
 │   └── unit_tests.yml   # dbt unit tests (mock input rows, no real data needed)
 ├── macros/
@@ -21,16 +24,17 @@ normalization/
 - **Core and quarantine are complements.** Both use the same query and the same joins, with opposite conditions, so `raw rows = core rows + quarantine rows`. Lookups use `left join`, and a row whose parent or lookup is not found goes to quarantine instead of disappearing.
 - **Quarantine reason:** every quarantine model has a `quarantine_reason` column. Several reasons for one row are joined in one sentence with `concat_ws('; ', ...)`, for example `Brand not found; UnitPrice is null`.
 - **Surrogate keys:** `dbt_utils.generate_surrogate_key`, built from the cleaned values (lowercased, trimmed).
-- **Tests:** keys and relationships are tested in `models/core/core.yml`. Source checks in `schema.yml` use `warn` severity.
-- **Where things are built:** core models go to `raw_core` and quarantine views to `raw`.
+- **Tests:** keys and relationships are tested in `models/core/core.yml` and `models/dwh/dwh.yml`. Source checks in `schema.yml` use `warn` severity.
+- **Where things are built:** core models go to `raw_core` (tables). Quarantine, `dwh` and QA models are views in `raw`.
 - Some tables have no quarantine model on purpose (`address`, `city`, `campaign_skus`, `customer_contacts`, `customer_language`, `customer_ship_mode`, `customer_phone`).
 
 ## Commands
 Run from this folder:
 ```bash
 dbt deps                          # install dbt_utils
-dbt run                           # build core and quarantine models
+dbt run                           # build core, quarantine, dwh and QA models
 dbt test                          # data tests and unit tests
+dbt run --target prod             # same commands on production (see the root README)
 dbt test --select test_type:unit  # unit tests only
 dbt run --select order_line_items order_line_items_quarantine
 ```
