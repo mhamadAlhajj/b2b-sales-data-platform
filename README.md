@@ -1,4 +1,4 @@
-# B2B Sales Data Modeling (PostgreSQL, dbt, Power BI)
+# B2B Sales Data Modeling (PostgreSQL, dbt)
 
 An end-to-end data engineering project that turns a messy Excel export of B2B sales
 data into a documented, tested, and reproducible analytics platform.
@@ -12,8 +12,9 @@ data into a documented, tested, and reproducible analytics platform.
    data quality tests and a quarantine for rejected records.
 4. **Model for analytics:** dbt builds a star schema (facts and dimensions) in the
    `dwh` schema.
-5. **Report:** a Power BI report on top of `dwh` answers the business questions
+5. **Answer questions:** SQL queries on top of `dwh` answer the business questions
    (sales vs targets, profitability, delivery speed, payments, marketing, stock, and more).
+   They are in `normalization/models/QA/` (see its README).
 6. **Release:** the result is promoted from development to production.
 
 ## Project structure
@@ -114,7 +115,7 @@ Excel -> `raw` -> `core` -> `dwh`
 
 ## Engineering practices
 - Two PostgreSQL servers in Docker: development and production.
-- Production is protected (read-only) until the release. `docker-postgres-init/01-init.sh` sets the database to read-only and creates a reader user (`SELECT` only) for reports.
+- Production is protected (read-only) until the release. `docker-postgres-init/01-init.sh` sets the database to read-only and creates a reader user (`SELECT` only) for read-only access.
 - The init script runs only when the prod volume is created for the first time. If the volume already exists, remove it (`docker volume rm`) and start prod again, or the read-only setting and the reader user will be missing.
 - `APP_ENV` (`dev` by default, or `prod`) chooses which database the Python scripts use.
 - SQL migrations create the schemas and the `audit` tables. The loader creates the `raw` tables.
